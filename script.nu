@@ -17,8 +17,13 @@ def getNumber []: string -> float {
   'yougov',
   'ipsos'] | each { |institut|
 
+  let skipnumber = if ($institut == 'allensbach') { 5 } else { 4 }
+
   http get $"https://www.wahlrecht.de/umfragen/($institut).htm"
     | str replace --all '<th class="dat">&nbsp;</th>' '<th class="dat">Datum</th>'
+    | if ($institut == 'politbarometer') {
+       str replace --all --regex '<td>&nbsp;</td>\s*<th class="befr">Befragte</th>' '<th>&nbsp;</th><th class="befr">Befragte</th>'
+      } else { $in }
     | query web --as-table ['Datum'
       'CDU/CSU'
       'SPD'
@@ -31,7 +36,7 @@ def getNumber []: string -> float {
       'Sonstige'
       'Befragte'
       'Zeitraum']
-    | skip 5
+    | skip $skipnumber
     | where Befragte != 'Bundestagswahl'
     | update Datum {|| into datetime } 
     | update CDU/CSU {|| getNumber }
@@ -55,5 +60,6 @@ def getNumber []: string -> float {
     | insert Beginn { |row| $row.Zeitraum | str substring 0..5 }
     | insert Ende { |row| $row.Zeitraum | str substring 9..14 }
     | reject Zeitraum
-}
+    | insert Institut $institut
+} | flatten | sort-by Datum
 
