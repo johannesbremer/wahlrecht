@@ -1,10 +1,25 @@
-def getNumber []: string -> float {
-    str trim --char '%'
-    | str trim
-    | str replace ',' '.'
-    | str replace '–' '0'
-    | str replace 'PIR 3 %Sonst. 5' '8'
-    | into float
+def getNumber []: string -> any {
+    let raw = (
+        $in
+        | str trim --char '%'
+        | str trim
+        | str replace ',' '.'
+        | str replace 'PIR 3 %Sonst. 5' '8'
+    )
+
+    if (
+        $raw == ''
+        or $raw == '–'
+        or $raw == '-'
+        or $raw == '—'
+        or $raw == '−'
+    ) {
+        null
+    } else if ($raw | str contains '.') {
+        $raw | into float
+    } else {
+        $raw | into int
+    }
 }
 
 def getDate [datum: datetime]: string -> datetime {
@@ -142,7 +157,7 @@ def getZeitraum [datum: datetime]: string -> record {
         if ($row.Befragte | str contains '•') {
             $row.Befragte | split words | first
         } else {
-            'T'
+            null
         }
       }
     | insert Anzahl { |row|
