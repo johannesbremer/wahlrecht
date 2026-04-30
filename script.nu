@@ -1,24 +1,40 @@
-def getNumber []: string -> any {
-    let raw = (
-        $in
-        | str trim --char '%'
-        | str trim
-        | str replace ',' '.'
-        | str replace 'PIR 3 %Sonst. 5' '8'
-    )
+def getNumber []: any -> any {
+    let value = $in
 
-    if (
-        $raw == ''
-        or $raw == '–'
-        or $raw == '-'
-        or $raw == '—'
-        or $raw == '−'
-    ) {
+    if $value == null {
         null
-    } else if ($raw | str contains '.') {
-        $raw | into float
     } else {
-        $raw | into int
+        let raw = (
+            $value
+            | into string
+            | str trim --char '%'
+            | str trim
+            | str replace ',' '.'
+            | str replace 'PIR 3 %Sonst. 5' '8'
+        )
+
+        if (
+            $raw == ''
+            or $raw == '–'
+            or $raw == '-'
+            or $raw == '—'
+            or $raw == '−'
+        ) {
+            null
+        } else if $raw =~ '^[-+]?\d+(\.0*)?$' {
+            $raw | into float | into int
+        } else if $raw =~ '^[-+]?\d+\.\d+$' {
+            let rounded = $raw | into float | math round --precision 1
+            let rounded_text = $rounded | into string --decimals 1
+
+            if ($rounded_text | str ends-with '.0') {
+                $rounded | into int
+            } else {
+                $rounded
+            }
+        } else {
+            error make {msg: $"Unsupported number format: raw=($raw)"}
+        }
     }
 }
 
@@ -108,77 +124,79 @@ def getZeitraum [datum: datetime]: string -> record {
     }
 }
 
-[
-    'allensbach'
-    'emnid'
-    'forsa'
-    'politbarometer'
-    'gms'
-    'dimap'
-    'insa'
-    'yougov'
-    'ipsos'
-] | each { |institut|
+with-env { config: ($env.config | upsert float_precision 1) } {
+    [
+        'allensbach'
+        'emnid'
+        'forsa'
+        'politbarometer'
+        'gms'
+        'dimap'
+        'insa'
+        'yougov'
+        'ipsos'
+    ] | each { |institut|
 
-    let skipnumber = if ($institut == 'allensbach') { 5 } else { 4 }
+        let skipnumber = if ($institut == 'allensbach') { 5 } else { 4 }
 
-    http get $"https://www.wahlrecht.de/umfragen/($institut).htm"
-    | str replace --all '<th class="dat">&nbsp;</th>' '<th class="dat">Datum</th>'
-    | if ($institut == 'politbarometer') {
-        str replace --all --regex '<td>&nbsp;</td>\s*<th class="befr">Befragte</th>' '<th>&nbsp;</th><th class="befr">Befragte</th>'
-      } else { $in }
-    | query web --as-table [
-        'Datum'
-        'CDU/CSU'
-        'SPD'
-        'GRÜNE'
-        'FDP'
-        'LINKE'
-        'FW'
-        'AfD'
-        'BSW'
-        'Sonstige'
-        'Befragte'
-        'Zeitraum'
-      ]
-    | skip $skipnumber
-    | where Befragte != 'Bundestagswahl'
-    | update Datum {|| into datetime --format '%d.%m.%Y' }
-    | update CDU/CSU {|| getNumber }
-    | update SPD {|| getNumber }
-    | update GRÜNE {|| getNumber }
-    | update FDP {|| getNumber }
-    | update LINKE {|| getNumber }
-    | update FW {|| getNumber }
-    | update AfD {|| getNumber }
-    | update BSW {|| getNumber }
-    | update Sonstige {|| getNumber }
-    | insert Methodik { |row|
-        if ($row.Befragte | str contains '•') {
-            $row.Befragte | split words | first
-        } else {
-            null
-        }
-      }
-    | insert Anzahl { |row|
-        $row.Befragte
-        | str replace '.' ''
-        | split words
-        | last
-        | into int
-      }
-    | reject Befragte
-    | insert Institut $institut
-    | insert ZeitraumParsed { |row|
-        try {
-            $row.Zeitraum | getZeitraum $row.Datum
-        } catch { |err|
-            error make {
-                msg: $"bad Zeitraum: institut=($row.Institut), datum=($row.Datum | format date '%d.%m.%Y'), zeitraum=($row.Zeitraum), error=($err.msg)"
+        http get $"https://www.wahlrecht.de/umfragen/($institut).htm"
+        | str replace --all '<th class="dat">&nbsp;</th>' '<th class="dat">Datum</th>'
+        | if ($institut == 'politbarometer') {
+            str replace --all --regex '<td>&nbsp;</td>\s*<th class="befr">Befragte</th>' '<th>&nbsp;</th><th class="befr">Befragte</th>'
+          } else { $in }
+        | query web --as-table [
+            'Datum'
+            'CDU/CSU'
+            'SPD'
+            'GRÜNE'
+            'FDP'
+            'LINKE'
+            'FW'
+            'AfD'
+            'BSW'
+            'Sonstige'
+            'Befragte'
+            'Zeitraum'
+          ]
+        | skip $skipnumber
+        | where Befragte != 'Bundestagswahl'
+        | update Datum {|| into datetime --format '%d.%m.%Y' }
+        | update CDU/CSU {|| getNumber }
+        | update SPD {|| getNumber }
+        | update GRÜNE {|| getNumber }
+        | update FDP {|| getNumber }
+        | update LINKE {|| getNumber }
+        | update FW {|| getNumber }
+        | update AfD {|| getNumber }
+        | update BSW {|| getNumber }
+        | update Sonstige {|| getNumber }
+        | insert Methodik { |row|
+            if ($row.Befragte | str contains '•') {
+                $row.Befragte | split words | first
+            } else {
+                null
             }
-        }
-      }
-    | insert Beginn {|row| $row.ZeitraumParsed.Beginn }
-    | insert Ende   {|row| $row.ZeitraumParsed.Ende }
-    | reject Zeitraum ZeitraumParsed
-} | flatten | sort-by Datum
+          }
+        | insert Anzahl { |row|
+            $row.Befragte
+            | str replace '.' ''
+            | split words
+            | last
+            | into int
+          }
+        | reject Befragte
+        | insert Institut $institut
+        | insert ZeitraumParsed { |row|
+            try {
+                $row.Zeitraum | getZeitraum $row.Datum
+            } catch { |err|
+                error make {
+                    msg: $"bad Zeitraum: institut=($row.Institut), datum=($row.Datum | format date '%d.%m.%Y'), zeitraum=($row.Zeitraum), error=($err.msg)"
+                }
+            }
+          }
+        | insert Beginn {|row| $row.ZeitraumParsed.Beginn }
+        | insert Ende   {|row| $row.ZeitraumParsed.Ende }
+        | reject Zeitraum ZeitraumParsed
+    } | flatten | sort-by Datum | to json | save --force wahlrecht.json
+}
