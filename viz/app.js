@@ -192,7 +192,9 @@ function smoothSeries(polls, parties, sigmaDays, k = 3) {
     const first = ts[0], last = ts[ts.length - 1];
     for (let i = 0; i < grid.length; i++) {
       const t = grid[i];
-      if (t < first || t > last) continue;
+      // nicht vor der ersten Umfrage der Partei; nach der letzten noch bis 3σ weiterführen,
+      // damit selten abgefragte Parteien (z. B. FW im Bund) am aktuellen Rand nicht fehlen
+      if (t < first || t > last + 3 * sigMin) continue;
       // Abstand zur k-nächsten Umfrage
       let r = d3.bisectLeft(ts, t), l = r - 1, dk = 0;
       for (let c = 0; c < k && (l >= 0 || r < ts.length); c++) {
