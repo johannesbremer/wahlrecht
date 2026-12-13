@@ -109,7 +109,7 @@ def scrape-institut [institut: string]: nothing -> table {
     | insert Ende {|row| $row.ZeitraumParsed.Ende }
     | reject Zeitraum ZeitraumParsed
 }
-def getZeitraum [datum: datetime]: string -> record<Beginn: datetime, Ende: datetime> {
+def getZeitraum [datum: datetime]: string -> record<Beginn: string, Ende: string> {
     let z = $in | str trim
     let range = (
         $z
@@ -128,7 +128,9 @@ def getZeitraum [datum: datetime]: string -> record<Beginn: datetime, Ende: date
         )
         if ($single | length) > 0 {
             let parsed = $single | first
-            let d = $parsed.Datum | getDate $datum
+            # Als reines Datum speichern – ein datetime würde mit der lokalen Zeitzone
+            # serialisiert (+01:00 auf dem Mac, +00:00 im CI) und täglich einen Diff erzeugen.
+            let d = $parsed.Datum | getDate $datum | format date '%Y-%m-%d'
             {Beginn: $d, Ende: $d}
         } else {
             error make {msg: $"Unsupported Zeitraum format: ($z)"}
