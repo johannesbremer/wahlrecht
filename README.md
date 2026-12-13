@@ -6,18 +6,39 @@ Scraper für die Sonntagsfrage-Tabellen von [wahlrecht.de](https://www.wahlrecht
 
 ## Automatische Aktualisierung
 
-Der Workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) läuft täglich um 04:17 UTC (und bei jedem Push auf `main`). Er scrapt wahlrecht.de mit `nu update.nu`, committet neue Umfragedaten zurück nach `main` und veröffentlicht `viz/` auf GitHub Pages. Manuell starten: *Actions → Umfragen aktualisieren & veröffentlichen → Run workflow*.
+Der Workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) läuft täglich um 04:17 UTC (und bei jedem Push auf `main`). Er scrapt wahlrecht.de mit `nu update.nu`, committet neue Umfragedaten zurück nach `main`, baut die Seite (`pnpm build`) und veröffentlicht `dist/` auf GitHub Pages. Manuell starten: *Actions → Umfragen aktualisieren & veröffentlichen → Run workflow*.
 
-## Lokal aktualisieren
+## Lokal entwickeln
 
 ```sh
-nu update.nu              # Bund + Länder parallel scrapen, viz/data.js neu bauen
-nu update.nu --no-scrape  # nur viz/data.js aus wahlrecht.json / laender.json bauen
+nu update.nu   # Bund + Länder parallel scrapen → wahlrecht.json, laender.json
+pnpm install
+pnpm dev       # http://localhost:5173/wahlrecht/
+pnpm build     # Typprüfung + statischer Build nach dist/
 ```
 
-Danach `viz/index.html` im Browser öffnen. Es braucht keinen Server, nur eine Internetverbindung für D3 und die Schriften.
-
 `update.nu` führt alte und neue Daten zusammen. wahlrecht.de verschiebt ältere Umfragen gelegentlich auf Archivseiten (INSA vor 2025). Für jedes Institut bzw. Bundesland bleiben deshalb die gespeicherten Zeilen erhalten, die älter sind als die früheste neu gescrapte Zeile.
+
+## Adressen
+
+Die Seite ist eine React-App mit [TanStack Router](https://tanstack.com/router). Das Parlament ist der Pfad, alles andere steht in den Suchparametern. So lässt sich jede Ansicht als Link teilen, und Zurück/Vor im Browser funktioniert.
+
+| Teil | Beispiel | Bedeutung |
+|---|---|---|
+| Pfad | `/`, `/bayern`, `/nrw`, `/thueringen` | Bundestag bzw. Landtag |
+| `zeitraum` | `1J`, `10J`, `Alle` | Zeitraum-Voreinstellung (Standard `4J`) |
+| `von`, `bis` | `2021-01-01` | frei gewählter Zeitraum (Brush in der Übersicht) |
+| `ohne` | `insa,forsa` | ausgeschlossene Institute |
+| `ausgeblendet` | `fdp,sonstige` | im Trend ausgeblendete Parteien (fehlt: Sonstige + unter 5 %; leer: keine) |
+| `stichtag` | `2024-06-01` | Koalitionen für den Durchschnitt an diesem Tag … |
+| `umfrage` | `2026-12-08-insa` | … für eine einzelne Umfrage … |
+| `szenario` | `union:30,spd:20,gruene:12` | … oder für eigene Werte |
+| `koalition` | `union-spd` | hervorgehobene Koalition |
+| `verlauf` | `union-spd,union-gruene` | Koalitionen im Zeitverlauf |
+
+Beispiel: [`/sachsen?zeitraum=Alle&koalition=cdu-afd`](https://johannesbremer.github.io/wahlrecht/sachsen?zeitraum=Alle&koalition=cdu-afd)
+
+GitHub Pages kennt keine SPA-Umleitungen. `scripts/postbuild.mjs` legt deshalb für jedes Land eine Kopie von `index.html` an (`dist/bayern.html` …, Pages liefert sie unter `/bayern` aus) und eine `404.html` für alles andere.
 
 ## Dateien
 
@@ -25,8 +46,12 @@ Danach `viz/index.html` im Browser öffnen. Es braucht keinen Server, nur eine I
 |---|---|
 | `script.nu` | Bundestagsumfragen → `wahlrecht.json` (braucht das `query`-Plugin; `update.nu` lädt automatisch das zur nu-Version passende) |
 | `script2.nu` | Landtagsumfragen → `laender.json` |
-| `update.nu` | beide Scraper parallel, Archiv-Merge, schreibt `viz/data.js` |
-| `viz/` | die Visualisierung (`index.html`, `style.css`, `app.js`, erzeugte `data.js`) |
+| `update.nu` | beide Scraper parallel, Archiv-Merge |
+| `src/router.tsx`, `src/search.ts` | Routen und Suchparameter |
+| `src/view.ts` | leitet aus Route + Suchparametern den Ansichtszustand ab |
+| `src/lib/` | Daten, Glättung, Sitzberechnung, Koalitionen |
+| `src/charts/` | D3-Diagramme (Trend, Übersicht, Halbkreis, Koalitionsverlauf) |
+| `src/components/` | React-Komponenten |
 | `.github/workflows/update.yml` | tägliches Update + Deployment auf GitHub Pages |
 
 ## Was die Seite zeigt
