@@ -19,7 +19,7 @@ export function PollTable({ view }: { view: View }) {
   const isBund = region === 'bund';
   const sel = source.kind === 'poll' ? source.poll : null;
   const pick = (p: Poll) => {
-    setSearch(prev => ({ ...prev, ...sourceParams({ umfrage: p.id }), koalition: undefined }));
+    setSearch(prev => ({ ...prev, ...sourceParams({ umfrage: p.id }) }));
     document.getElementById('coal-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   return (

@@ -204,6 +204,7 @@ h3.minor { margin: 22px 0 6px; font-size: 14px; font-weight: 600; color: var(--t
 .coal .bar .rest { flex: 1; background: var(--grid); border-radius: 0 4px 4px 0; }
 .coal .bar .half { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--majority-line); border-radius: 1px; margin-left: -1px; }
 .empty { color: var(--text-3); padding: 14px 0; }
+.pinned-note { padding: 4px 0 12px; font-size: 12.5px; }
 
 /* ---------- Tabellen ---------- */
 .table-wrap { overflow-x: auto; margin: 0 -6px; }

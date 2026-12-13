@@ -17,10 +17,11 @@ export function Masthead({ view }: { view: View }) {
     try { localStorage.setItem('wahl-theme', root.dataset.theme); } catch { /* egal */ }
     repaint();
   };
-  // Parlament wechseln: Zeitraum-Voreinstellung behalten, alles Regionsspezifische zurücksetzen
+  // Parlament wechseln: alle Auswahlen mitnehmen, nur die Einzelumfrage nicht –
+  // sie gehört zu genau einem Parlament
   const setRegion = (id: string) => navigate({
     to: id === 'bund' ? '/' : '/$region', params: { region: id },
-    search: prev => ({ zeitraum: prev.zeitraum }),
+    search: prev => ({ ...prev, umfrage: undefined }),
   });
   return (
     <header className="masthead">
@@ -59,9 +60,9 @@ export function Filters({ view }: { view: View }) {
     return () => document.removeEventListener('click', close);
   }, [open]);
 
-  // Institutsfilter ändert die Datengrundlage: Stichtag/Umfrage zurücksetzen, eigenes Szenario behalten
+  // Jede Steuerung ändert nur ihren eigenen Parameter – alle anderen Auswahlen bleiben
   const setExcluded = (names: string[]) => setSearch(prev => ({
-    ...prev, stichtag: undefined, umfrage: undefined,
+    ...prev,
     ohne: names.length && names.length < r.insts.length ? r.insts.filter(i => names.includes(i.name)).map(i => i.slug).join(',') : undefined,
   }), { replace: true });
   const active = r.insts.length - excluded.size;
@@ -71,7 +72,7 @@ export function Filters({ view }: { view: View }) {
       <div className="seg" id="ranges" role="group" aria-label="Zeitraum">
         {RANGES.map(([k]) => (
           <button key={k} type="button" aria-pressed={range === k}
-            onClick={() => setSearch(prev => ({ ...prev, zeitraum: k === DEFAULT_RANGE ? undefined : k, von: undefined, bis: undefined, stichtag: undefined, umfrage: undefined, szenario: undefined }))}>
+            onClick={() => setSearch(prev => ({ ...prev, zeitraum: k === DEFAULT_RANGE ? undefined : k, von: undefined, bis: undefined }))}>
             {k}
           </button>
         ))}

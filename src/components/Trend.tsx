@@ -9,7 +9,7 @@ export function TrendCard({ view }: { view: View }) {
   const setSearch = useSetSearch();
   const { r, region, win, hidden, source } = view;
   const select = (s: Source) => setSearch(prev => ({
-    ...prev, koalition: undefined,
+    ...prev,
     ...sourceParams(s.kind === 'poll' ? { umfrage: s.poll.id } : s.kind === 'avg' && s.t != null ? { stichtag: isoDate(s.t) } : {}),
   }));
   const trendRef = useChart((box, W) => drawTrend(box, { r, region, win, hidden, source, W }, select), [r, region, win, hidden, source]);
@@ -18,8 +18,6 @@ export function TrendCard({ view }: { view: View }) {
     drawOverview(box, { r, win, margin, W }, w => setSearch(prev => ({
       ...prev,
       ...(w ? { von: isoDate(w[0]), bis: isoDate(w[1]) } : { zeitraum: 'Alle', von: undefined, bis: undefined }),
-      // Durchschnitt folgt dem Zeitraumende; Einzelumfrage/Szenario bleiben
-      stichtag: undefined,
     })));
   }, [r, region, win, hidden]);
   const nPolls = r.polls.filter(p => p.t >= win[0] && p.t <= win[1]).length;

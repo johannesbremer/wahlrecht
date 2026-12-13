@@ -35,7 +35,7 @@ export function CoalitionCard({ view }: { view: View }) {
   const hemiRef = useChart((box, W) => drawHemicycle(box, res, pinned, region, W), [res, pinned, region]);
 
   const isDefault = source.kind === 'avg' && source.t == null;
-  const reset = () => setSearch(prev => ({ ...prev, ...sourceParams({}), koalition: undefined }));
+  const reset = () => setSearch(prev => ({ ...prev, ...sourceParams({}) }));
   const edit = (p: string, x: number | null) => {
     const nv = { ...values };
     if (x == null) delete nv[p]; else nv[p] = x;
@@ -79,14 +79,14 @@ export function CoalitionCard({ view }: { view: View }) {
           </div>
         </div>
         <div className="coal-right">
-          <CoalitionList res={res} pinned={pinned} region={region} onPin={pin} />
+          <CoalitionList res={res} pinned={pinned} region={region} onPin={pin} onUnpin={() => setSearch(prev => ({ ...prev, koalition: undefined }))} />
         </div>
       </div>
     </section>
   );
 }
 
-function CoalitionList({ res, pinned, region, onPin }: { res: Analysis; pinned: string | null; region: string; onPin: (c: Coalition) => void }) {
+function CoalitionList({ res, pinned, region, onPin, onUnpin }: { res: Analysis; pinned: string | null; region: string; onPin: (c: Coalition) => void; onUnpin: () => void }) {
   if (!res.qual.length) return <div id="coal-list" className="coal-list"><p className="empty">Keine Werte vorhanden.</p></div>;
   const maj = res.list.filter(c => c.needed).sort(bySize);
   const nearMiss = res.list.filter(c => !c.majority && c.members.length <= 3 && c.members.length >= 2 && c.seats >= res.half - res.seats * 0.05)
@@ -109,8 +109,26 @@ function CoalitionList({ res, pinned, region, onPin }: { res: Analysis; pinned: 
       </div>
     );
   };
+  // Die gewählte Koalition bleibt sichtbar, auch wenn sie hier keine Mehrheit hat,
+  // eine kleinere Koalition schon reicht oder ein Partner unter 5 % liegt
+  const pinnedC = pinned ? res.list.find(c => c.key === pinned) : undefined;
+  const listed = pinned != null && [...maj, ...nearMiss].some(c => c.key === pinned);
+  let pinnedNote: string | null = null;
+  if (pinned && !listed) {
+    const members = pinned.split('|');
+    const out = members.filter(p => !res.qual.includes(p));
+    pinnedNote = pinnedC
+      ? (pinnedC.majority ? 'Mehrheit, aber nicht jede Partei wird gebraucht – eine kleinere Koalition reicht bereits.' : 'Keine Mehrheit.')
+      : `${coalName(members, region)}: ${out.map(p => partyName(p, region)).join(', ')} unter 5 % – nicht im Parlament.`;
+  }
   return (
     <div id="coal-list" className="coal-list">
+      {pinned && !listed && <>
+        <div className="coal-group">Ausgewählt</div>
+        {pinnedC && row(pinnedC, !pinnedC.majority)}
+        <p className="empty pinned-note">{pinnedNote}{' '}
+          <button className="btn tiny" type="button" onClick={() => onUnpin()}>Auswahl aufheben</button></p>
+      </>}
       {!maj.length && <p className="empty">Keine Koalition mit bis zu vier Parteien hätte eine Mehrheit.</p>}
       {d3.groups(maj, c => c.members.length).map(([size, group]) => [
         <div key={'g' + size} className="coal-group">{SIZE_LABEL[size]} · {group.length} {group.length === 1 ? 'Mehrheit' : 'Mehrheiten'}</div>,
