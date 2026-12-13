@@ -2,7 +2,13 @@
 
 Scraper für die Sonntagsfrage-Tabellen von [wahlrecht.de](https://www.wahlrecht.de/umfragen/) (Bund + alle 16 Länder) und eine interaktive Visualisierung.
 
-## Aktualisieren
+**Live:** https://johannesbremer.github.io/wahlrecht/
+
+## Automatische Aktualisierung
+
+Der Workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) läuft täglich um 04:17 UTC (und bei jedem Push auf `main`). Er scrapt wahlrecht.de mit `nu update.nu`, committet neue Umfragedaten zurück nach `main` und veröffentlicht `viz/` auf GitHub Pages. Manuell starten: *Actions → Umfragen aktualisieren & veröffentlichen → Run workflow*.
+
+## Lokal aktualisieren
 
 ```sh
 nu update.nu              # Bund + Länder parallel scrapen, viz/data.js neu bauen
@@ -21,6 +27,7 @@ Danach `viz/index.html` im Browser öffnen. Es braucht keinen Server, nur eine I
 | `script2.nu` | Landtagsumfragen → `laender.json` |
 | `update.nu` | beide Scraper parallel, Archiv-Merge, schreibt `viz/data.js` |
 | `viz/` | die Visualisierung (`index.html`, `style.css`, `app.js`, erzeugte `data.js`) |
+| `.github/workflows/update.yml` | tägliches Update + Deployment auf GitHub Pages |
 
 ## Was die Seite zeigt
 
