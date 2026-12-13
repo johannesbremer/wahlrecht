@@ -121,8 +121,11 @@ def html-table-rows []: string -> list<list<string>> {
 def is-header-row [cells: list<string>] {
     let normalized = $cells | each { normalize-header-cell }
 
-    (($normalized | where {|c| $c == 'Datum' } | length) > 0)
-    (($normalized | where {|c| $c in $PARTY_HEADER_NAMES } | length) > 0)
+    # Beide Bedingungen müssen gelten – sonst gilt z. B. eine Datenzeile mit
+    # Auftraggeber "CSU" als Kopfzeile und alle folgenden Zeilen verlieren Parteien.
+    let has_datum = ($normalized | any {|c| $c == 'Datum' })
+    let has_party = ($normalized | any {|c| $c in $PARTY_HEADER_NAMES })
+    $has_datum and $has_party
 }
 
 def make-header-spec [cells: list<string>] {
@@ -493,7 +496,7 @@ def scrape-institut [institut: string] {
     $rows
     | update Datum { into datetime --format '%d.%m.%Y' }
     | upsert Zeitraum {|row| $row.Zeitraum? | default null }
-    | update cells --columns $party_cols { getNumber }
+    | update cells { getNumber } ...$party_cols
     | insert Methodik { |row|
         let m = (
             ($row.Befragte? | default '' | clean-cell)

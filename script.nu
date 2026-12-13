@@ -46,16 +46,43 @@ def normalize-wahlrecht-html [institut: string]: string -> string {
     }
 }
 
+# Welche der erwarteten Spalten hat die Kopfzeile dieser Seite wirklich?
+# `query web --as-table` liefert nur einen Fehler-Record, sobald eine Spalte fehlt
+# (z. B. führt INSA keine FW-Spalte mehr).
+def present-columns []: string -> list<string> {
+    let thead = (
+        $in
+        | str replace --all --regex '[\r\n]+' ' '
+        | parse --regex '(?i)<thead>(?<h>.*?)</thead>'
+    )
+    let headers = if ($thead | is-empty) { [] } else {
+        $thead.0.h
+        | parse --regex '(?i)<th[^>]*>(?<c>.*?)</th>'
+        | get c
+        | each { str replace --all --regex '<[^>]+>' '' | str trim }
+    }
+    $TABLE_COLS | where {|c| $c in $headers }
+}
+
 def scrape-institut [institut: string]: nothing -> table {
-    http get --max-time 30sec --headers {
-        User-Agent: 'wahlrecht-nu-scraper/1.0'
-    } $"https://www.wahlrecht.de/umfragen/($institut).htm"
-    | normalize-wahlrecht-html $institut
-    | query web --as-table $TABLE_COLS
+    let html = (
+        http get --max-time 30sec --headers {
+            User-Agent: 'wahlrecht-nu-scraper/1.0'
+        } $"https://www.wahlrecht.de/umfragen/($institut).htm"
+        | normalize-wahlrecht-html $institut
+    )
+    let cols = $html | present-columns
+    let rows = $html | query web --as-table $cols
+    if ($rows | describe) =~ '^record' {
+        error make {msg: $"query web fand die Tabelle nicht: institut=($institut), spalten=($cols | str join ', ')"}
+    }
+
+    $rows
+    | each {|row| $PARTY_COLS | reduce --fold $row {|p, acc| if $p in ($acc | columns) { $acc } else { $acc | insert $p null } } }
     | where {|row| ($row.Datum? | default '' | str trim) =~ '^\d{2}\.\d{2}\.\d{4}$' }
     | where {|row| not (($row.Befragte? | default '') | str contains 'Bundestagswahl') }
     | update Datum { into datetime --format '%d.%m.%Y' }
-    | update cells --columns $PARTY_COLS { getNumber }
+    | update cells { getNumber } ...$PARTY_COLS
     | insert Methodik { |row|
     let m = $row.Befragte | parse --regex '^\s*(?<m>\S+)\s*•'
     if ($m | is-empty) { null } else { $m.0.m }
