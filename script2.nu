@@ -30,6 +30,7 @@ const PARTY_ALIASES = {
     'BIW/BD': 'BD'
     BIW: 'BD'
     PP: 'PIRATEN'
+    PIR: 'PIRATEN'
     'Sonst.': 'Sonstige'
     Son: 'Sonstige'
 }
@@ -112,6 +113,8 @@ def html-table-rows []: string -> list<list<string>> {
         $in
         | into string
         | str replace --all --regex '[\r\n]+' ' '
+        # auskommentierte Zeilen (<!--<tr>…</tr>-->) sind keine Umfragen
+        | str replace --all --regex '<!--.*?-->' ''
     )
 
     $html
@@ -142,11 +145,9 @@ def is-header-row [cells: list<string>] {
 def make-header-spec [cells: list<string>] {
     let normalized = $cells | each { normalize-header-cell }
     let datum_idx = $normalized | enumerate | where item == 'Datum' | first | get index
-    let parties = (
-        $normalized
-        | skip ($datum_idx + 1)
-        | where {|c| $c != '' }
-    )
+    # Leere Kopfzellen (Abstandsspalte) bleiben als '' stehen, damit die Positionen
+    # zu den Datenzellen passen – auch wenn eine Datenzelle einmal leer ist.
+    let parties = $normalized | skip ($datum_idx + 1)
 
     {parties: $parties}
 }
@@ -160,8 +161,8 @@ def split-sonstige [rec: record]: nothing -> record {
     } else {
         let entries = (
             $cell
-            | parse --regex '(?<name>[A-Za-zÄÖÜäöüß][^0-9?]*?)\s*(?<num>\d+(?:,\d+)?|\?)'
-            | each {|e| {name: ($e.name | str replace --regex '[\s,:]+$' '' | normalize-header-cell), num: $e.num} }
+            | parse --regex '(?<name>[A-Za-zÄÖÜäöüß][^0-9?]*?)?\s*(?<num>\d+(?:,\d+)?|\?)'
+            | each {|e| {name: ($e.name | default '' | str replace --regex '[\s,:]+$' '' | normalize-header-cell), num: $e.num} }
         )
         let known = (
             $entries | where {|e|
@@ -302,15 +303,12 @@ def row-to-record [header: record, cells: list<string>] {
             | where {|c| $c != $zeitraum }
         )
 
-        let party_values = (
-            $cells
-            | skip ($date_idx + 1)
-            | where {|c| $c != '' }
-        )
+        let party_values = $cells | skip ($date_idx + 1)
 
         let party_rec = (
             $header.parties
             | enumerate
+            | where {|p| $p.item != '' }
             | reduce --fold {} { |p, acc|
                 let value = try { $party_values | get $p.index } catch { null }
                 $acc | upsert $p.item $value
@@ -400,6 +398,8 @@ def getNumber []: any -> any {
                 | get n
                 | each { into float }
             )
+            # Spannen wie „38–39 %“ als Mittelwert, nicht als Summe
+            let nums = if ($raw =~ '^\d+(\.\d+)?\s*[–-]\s*\d+(\.\d+)?$') { [($nums | math avg)] } else { $nums }
 
             if ($nums | is-empty) {
                 if ($raw | str contains '?') {
