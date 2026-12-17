@@ -57,8 +57,8 @@ GitHub Pages kennt keine SPA-Umleitungen. `scripts/postbuild.mjs` legt deshalb f
 ## Was die Seite zeigt
 
 - **Trend**: jede Umfrage als Punkt, gleitender Durchschnitt (Gauß-Kernel) als Linie, mit Zeitraum-Brush über die gesamte Historie
-- **Mögliche Koalitionen** für den Durchschnitt, für *jede einzelne Umfrage* (Punkt oder Tabellenzeile anklicken) oder für frei eingegebene Werte: Sitzverteilung als Halbkreis (Sainte-Laguë, 5-%-Hürde, Regelgröße), alle Mehrheiten bis vier Parteien, in denen jede Partei gebraucht wird (nach Zahl der Partner gruppiert) und knapp verfehlte Mehrheiten
-- **Tabelle aller Umfragen** mit den Mehrheiten jeder Umfrage (bis drei Parteien)
+- **Mögliche Koalitionen** für den Durchschnitt, für *jede einzelne Umfrage* (Punkt oder Tabellenzeile anklicken) oder für frei eingegebene Werte: Sitzverteilung als Halbkreis (Sainte-Laguë, 5-%-Hürde – der SSW ist befreit –, Regelgröße), alle Mehrheiten bis vier Parteien, in denen jede Partei gebraucht wird (nach Zahl der Partner gruppiert) und knapp verfehlte Mehrheiten
+- **Tabelle aller Umfragen**; ein Klick auf eine Zeile rechnet ihre Koalitionen durch
 - **Koalitionsmehrheiten im Zeitverlauf**: Linien plus ein „Mehrheitskalender“, wann welche Koalition rechnerisch möglich war
 - **Hauseffekte**: mittlere Abweichung jedes Instituts vom Gesamtdurchschnitt
 

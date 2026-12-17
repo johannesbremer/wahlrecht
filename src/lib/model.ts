@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import { DAY, NAMED_MAP, PARTIES, REGION, SEAT_ORDER, THRESHOLD, keyOf } from './const';
+import { DAY, NAMED_MAP, PARTIES, REGION, SEAT_ORDER, keyOf, passes } from './const';
 import { POLLS, slugify, type Poll, type Values } from './data';
 
 // ---------------------------------------------------------------- Glättung
@@ -76,7 +76,7 @@ function sainteLague(votes: Values, seats: number) {
 export interface Coalition { members: string[]; key: string; seats: number; share: number; majority: boolean; needed: boolean }
 export interface Analysis { qual: string[]; seatMap: Record<string, number>; seats: number; half: number; list: Coalition[] }
 export function analyze(values: Values, seats: number): Analysis {
-  const qual = SEAT_ORDER.filter(p => values[p] != null && values[p] >= THRESHOLD);
+  const qual = SEAT_ORDER.filter(p => passes(p, values[p]));
   const qv = Object.fromEntries(qual.map(p => [p, values[p]]));
   const seatMap = sainteLague(qv, seats);
   const qualSum = d3.sum(qual, p => values[p]);
@@ -99,8 +99,6 @@ export function analyze(values: Values, seats: number): Analysis {
 // Reihenfolge für Koalitionslisten: erst wenige Partner, dann mehr Sitze
 export const bySize = (a: Coalition, b: Coalition) => a.members.length - b.members.length || b.seats - a.seats;
 export const SIZE_LABEL = ['', 'Eine Partei', 'Zwei Parteien', 'Drei Parteien', 'Vier Parteien'];
-export const pollMajorities = (p: Poll, seats: number) =>
-  analyze(p.v, seats).list.filter(c => c.needed && c.members.length <= 3).sort(bySize);
 
 // ---------------------------------------------------------------- Regionsdaten
 export interface RegionData {
@@ -145,7 +143,7 @@ export function coalitionHistory(r: RegionData, win: [number, number]): History 
   const S = r.S, n = S.grid.length;
   const main = r.parties.filter(p => p !== 'Sonstige');
   const qualSum = new Array(n).fill(0);
-  for (let i = 0; i < n; i++) for (const p of main) { const v = S.v[p][i]; if (v != null && v >= THRESHOLD) qualSum[i] += v; }
+  for (let i = 0; i < n; i++) for (const p of main) { const v = S.v[p][i]; if (passes(p, v)) qualSum[i] += v; }
   const series = (members: string[]) => {
     const share: (number | null)[] = new Array(n).fill(null), needed: boolean[] = new Array(n).fill(false), below: (string[] | null)[] = new Array(n).fill(null);
     for (let i = 0; i < n; i++) {
@@ -154,8 +152,8 @@ export function coalitionHistory(r: RegionData, win: [number, number]): History 
       if (members.some(p => S.v[p][i] == null)) continue;
       const val = (p: string) => S.v[p][i] as number;
       // Partner unter 5 % sind nicht im Parlament und zählen 0 – die Linie läuft weiter
-      const out = members.filter(p => val(p) < THRESHOLD);
-      const sh = d3.sum(members, p => (val(p) >= THRESHOLD ? val(p) : 0)) / qualSum[i] * 100;
+      const out = members.filter(p => !passes(p, val(p)));
+      const sh = d3.sum(members, p => (passes(p, val(p)) ? val(p) : 0)) / qualSum[i] * 100;
       share[i] = sh;
       if (out.length) below[i] = out;
       // Mehrheit, bei der jede Partei im Parlament ist und gebraucht wird
@@ -164,7 +162,7 @@ export function coalitionHistory(r: RegionData, win: [number, number]): History 
     return { share, needed, below };
   };
   // Kandidaten: alle 1–3er-Kombinationen der Parteien, die je über 5 % lagen
-  const relevant = main.filter(p => S.v[p].some(v => v != null && v >= THRESHOLD));
+  const relevant = main.filter(p => S.v[p].some(v => passes(p, v)));
   const combos: string[][] = [];
   const rec = (start: number, acc: string[]) => {
     if (acc.length) combos.push([...acc]);

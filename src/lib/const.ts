@@ -1,17 +1,23 @@
 export const DAY = 864e5;
 export const THRESHOLD = 5;
 
-export const PARTIES = ['CDU/CSU', 'AfD', 'SPD', 'GRÜNE', 'LINKE', 'BSW', 'FDP', 'FW', 'PIRATEN', 'Sonstige'];
-export const SEAT_ORDER = ['LINKE', 'BSW', 'SPD', 'GRÜNE', 'PIRATEN', 'FDP', 'FW', 'CDU/CSU', 'AfD']; // links → rechts im Plenum
+// SSW: Schleswig-Holstein · BD: Bürger in Wut / Bündnis Deutschland (Bremen) · NPD: früher in Sachsen und MV.
+// Weitere Spalten der Landtagstabellen (z. B. Schill-Partei) zählen zu den Sonstigen.
+export const PARTIES = ['CDU/CSU', 'AfD', 'SPD', 'GRÜNE', 'LINKE', 'BSW', 'FDP', 'FW', 'SSW', 'BD', 'PIRATEN', 'NPD', 'Sonstige'];
+export const SEAT_ORDER = ['LINKE', 'BSW', 'SPD', 'SSW', 'GRÜNE', 'PIRATEN', 'FDP', 'FW', 'CDU/CSU', 'BD', 'AfD', 'NPD']; // links → rechts im Plenum
 export const PARTY_VAR: Record<string, string> = {
   'CDU/CSU': '--p-union', SPD: '--p-spd', 'GRÜNE': '--p-gruene', FDP: '--p-fdp', LINKE: '--p-linke',
-  AfD: '--p-afd', BSW: '--p-bsw', FW: '--p-fw', PIRATEN: '--p-piraten', Sonstige: '--p-sonst',
+  AfD: '--p-afd', BSW: '--p-bsw', FW: '--p-fw', PIRATEN: '--p-piraten', SSW: '--p-ssw', BD: '--p-bd', NPD: '--p-npd', Sonstige: '--p-sonst',
 };
-const SHORT: Record<string, string> = { SPD: 'SPD', 'GRÜNE': 'Grüne', FDP: 'FDP', LINKE: 'Linke', AfD: 'AfD', BSW: 'BSW', FW: 'FW', PIRATEN: 'Piraten', Sonstige: 'Sonstige' };
+const SHORT: Record<string, string> = { SPD: 'SPD', 'GRÜNE': 'Grüne', FDP: 'FDP', LINKE: 'Linke', AfD: 'AfD', BSW: 'BSW', FW: 'FW', PIRATEN: 'Piraten', SSW: 'SSW', BD: 'BiW/BD', NPD: 'NPD', Sonstige: 'Sonstige' };
 // Kurzformen für die URL (?ausgeblendet=fdp,bsw, ?koalition=union-spd …)
 export const PARTY_SLUG: Record<string, string> = {
-  'CDU/CSU': 'union', AfD: 'afd', SPD: 'spd', 'GRÜNE': 'gruene', LINKE: 'linke', BSW: 'bsw', FDP: 'fdp', FW: 'fw', PIRATEN: 'piraten', Sonstige: 'sonstige',
+  'CDU/CSU': 'union', AfD: 'afd', SPD: 'spd', 'GRÜNE': 'gruene', LINKE: 'linke', BSW: 'bsw', FDP: 'fdp', FW: 'fw', PIRATEN: 'piraten',
+  SSW: 'ssw', BD: 'bd', NPD: 'npd', Sonstige: 'sonstige',
 };
+// Kommt ins Parlament? Der SSW ist als Partei der dänischen Minderheit von der 5-%-Hürde befreit.
+export const passes = (p: string, v: number | null | undefined): v is number =>
+  v != null && (v >= THRESHOLD || (p === 'SSW' && v > 0));
 // cdu/csu als Aliasse, weil die Union in den Ländern so heißt
 export const SLUG_PARTY: Record<string, string> = { ...Object.fromEntries(Object.entries(PARTY_SLUG).map(([p, s]) => [s, p])), cdu: 'CDU/CSU', csu: 'CDU/CSU' };
 

@@ -1,6 +1,6 @@
 // Leitet aus Route (Parlament) und Suchparametern den kompletten Ansichtszustand ab.
 import { useMemo } from 'react';
-import { DAY, DEFAULT_RANGE, RANGES, THRESHOLD, type RangeKey } from './lib/const';
+import { DAY, DEFAULT_RANGE, RANGES, passes, type RangeKey } from './lib/const';
 import type { Poll, Values } from './lib/data';
 import { fmtDate, fmtDateLong, fmtInt, parseIso } from './lib/format';
 import { analyze, coalitionHistory, coalitionSlots, regionData, snapshotAt, valueAt } from './lib/model';
@@ -44,7 +44,7 @@ export function useView(region: string, search: Search) {
   // Parteien, deren Durchschnitt am Ende des Zeitraums unter 5 % liegt (oder fehlt).
   const hidden = useMemo(() => {
     if (search.ausgeblendet != null) return new Set(paramToParties(search.ausgeblendet));
-    return new Set(r.parties.filter(p => p === 'Sonstige' || !((valueAt(r.S, p, win[1]) ?? -1) >= THRESHOLD)));
+    return new Set(r.parties.filter(p => p === 'Sonstige' || !passes(p, valueAt(r.S, p, win[1]))));
   }, [r, win, search.ausgeblendet]);
 
   const source = useMemo((): Source => {

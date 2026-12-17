@@ -1,7 +1,7 @@
 import * as d3 from 'd3';
 import { useEffect, useRef } from 'react';
 import { drawHemicycle } from '../charts/hemicycle';
-import { THRESHOLD, coalName, partyName } from '../lib/const';
+import { THRESHOLD, coalName, partyName, passes } from '../lib/const';
 import { pvar } from '../lib/dom';
 import { fPct } from '../lib/format';
 import { SIZE_LABEL, bySize, type Analysis, type Coalition } from '../lib/model';
@@ -44,14 +44,14 @@ export function CoalitionCard({ view }: { view: View }) {
   const pin = (c: Coalition) => setSearch(prev => ({ ...prev, koalition: pinned === c.key ? undefined : coalToParam(c.key) }));
 
   const editable = r.parties.filter(p => p !== 'Sonstige');
-  const near = editable.filter(p => values[p] != null && values[p] < THRESHOLD && values[p] >= 3.5);
+  const near = editable.filter(p => p !== 'SSW' && values[p] != null && values[p] < THRESHOLD && values[p] >= 3.5);
 
   return (
     <section className="card coal-card" id="coal-card">
       <header className="card-head">
         <div>
           <h2>Mögliche Koalitionen</h2>
-          <p className="sub" id="coal-source">{current.label} · {r.seats} Sitze (Regelgröße), Sitzzuteilung nach Sainte-Laguë, 5-%-Hürde</p>
+          <p className="sub" id="coal-source">{current.label} · {r.seats} Sitze (Regelgröße), Sitzzuteilung nach Sainte-Laguë, 5-%-Hürde{region === 'schleswig-holstein' ? ' (SSW befreit)' : ''}</p>
         </div>
         <div className="coal-tools">
           {!isDefault && <button className="btn ghost" id="coal-reset" type="button" onClick={reset}>Zurück zum Durchschnitt</button>}
@@ -62,7 +62,7 @@ export function CoalitionCard({ view }: { view: View }) {
           <div id="hemi" className="hemi" ref={hemiRef} />
           <div id="editor" className="editor">
             {editable.map(p => {
-              const out = !(values[p] >= THRESHOLD);
+              const out = !passes(p, values[p]);
               return (
                 <div key={p} className={'ed-row' + (out ? ' out' : '')} style={{ '--c': pvar(p) } as CSS}>
                   <span className="sw" /><span>{partyName(p, region)}</span>

@@ -25,6 +25,11 @@ const PARTY_ALIASES = {
     CDU: 'CDU/CSU'
     CSU: 'CDU/CSU'
     'GRÜNEN': 'GRÜNE'
+    GAL: 'GRÜNE'
+    'BVB/FW': 'FW'
+    'BIW/BD': 'BD'
+    BIW: 'BD'
+    PP: 'PIRATEN'
     'Sonst.': 'Sonstige'
     Son: 'Sonstige'
 }
@@ -40,6 +45,9 @@ const PARTY_HEADER_NAMES = [
     'BSW'
     'Sonstige'
     'PIRATEN'
+    'SSW'
+    'BD'
+    'NPD'
 ]
 
 const META_COLS = [
@@ -128,14 +136,49 @@ def is-header-row [cells: list<string>] {
     $has_datum and $has_party
 }
 
+# Alle Spalten hinter „Datum“ sind Parteien – auch unbekannte (z. B. „Pro DM
+# Schill“). Sie müssen mitgezählt werden, sonst rutschen die Werte dahinter
+# eine Spalte nach links (so fehlte etwa die AfD hinter dem SSW).
 def make-header-spec [cells: list<string>] {
+    let normalized = $cells | each { normalize-header-cell }
+    let datum_idx = $normalized | enumerate | where item == 'Datum' | first | get index
     let parties = (
-        $cells
-        | each { normalize-header-cell }
-        | where {|c| $c in $PARTY_HEADER_NAMES }
+        $normalized
+        | skip ($datum_idx + 1)
+        | where {|c| $c != '' }
     )
 
     {parties: $parties}
+}
+
+# Die Sonstige-Zelle nennt manchmal kleine Parteien einzeln („BSW 3 % Sonst. 3 %“).
+# Bekannte Parteien ohne eigene Spalte bekommen ihren Wert, der Rest bleibt Sonstige.
+def split-sonstige [rec: record]: nothing -> record {
+    let cell = $rec.Sonstige? | default ''
+    if not ($cell =~ '[A-Za-zÄÖÜäöü]') {
+        $rec
+    } else {
+        let entries = (
+            $cell
+            | parse --regex '(?<name>[A-Za-zÄÖÜäöüß][^0-9?]*?)\s*(?<num>\d+(?:,\d+)?|\?)'
+            | each {|e| {name: ($e.name | str replace --regex '[\s,:]+$' '' | normalize-header-cell), num: $e.num} }
+        )
+        let known = (
+            $entries | where {|e|
+                $e.name in $PARTY_HEADER_NAMES and $e.name != 'Sonstige' and $e.num != '?' and (
+                    ($rec | get --optional $e.name | default '' | str trim) in ['' '–' '-' '?']
+                )
+            }
+        )
+        let rest = $entries | where {|e| not ($e in $known) and $e.num != '?' } | get num
+        let with_known = $known | reduce --fold $rec {|e, acc| $acc | upsert $e.name $e.num }
+        let sonst = if ($rest | is-empty) {
+            if ($entries | any {|e| $e.num == '?' }) { '?' } else { '0' }
+        } else {
+            $rest | str join ' '
+        }
+        $with_known | upsert Sonstige $sonst
+    }
 }
 
 # -----------------------------
@@ -274,6 +317,8 @@ def row-to-record [header: record, cells: list<string>] {
             }
         )
 
+        let party_rec = split-sonstige $party_rec
+
         {
             Institut: (
                 try {
@@ -348,10 +393,11 @@ def getNumber []: any -> any {
         ) {
             null
         } else {
+            # Nicht `split words`: das zerlegt „4.5“ in 4 und 5.
             let nums = (
                 $raw
-                | split words
-                | where {|w| $w =~ '^[-+]?\d+(\.\d+)?$' }
+                | parse --regex '(?<n>\d+(?:\.\d+)?)'
+                | get n
                 | each { into float }
             )
 

@@ -17,6 +17,7 @@ export interface Poll {
   start: string | null;
   end: string | null;
 }
+const META = new Set(['Institut', 'Auftraggeber', 'Befragte', 'Datum', 'Methodik', 'Anzahl', 'Bundesland', 'Beginn', 'Ende']);
 type RawRow = Record<string, unknown> & { Datum?: string; Institut?: string; Auftraggeber?: string; Bundesland?: string };
 
 export const scrapedAt: string = __SCRAPED_AT__;
@@ -40,6 +41,11 @@ function normalize(r: RawRow, region: string, kind: 'bund' | 'laender'): Poll | 
     if (typeof x === 'number' && isFinite(x) && x >= 0 && x <= 100) {
       v[p] = x; sum += x; if (p !== 'Sonstige') main++;
     }
+  }
+  // Übrige Parteispalten (z. B. „Pro DM Schill“ in Hamburg) zu den Sonstigen
+  for (const [k, x] of Object.entries(r)) {
+    if (META.has(k) || PARTIES.includes(k) || typeof x !== 'number' || !(x > 0 && x <= 100)) continue;
+    v.Sonstige = (v.Sonstige ?? 0) + x; sum += x;
   }
   // Plausibilitätsprüfung: Zeilen mit verschobenen/fehlenden Spalten ausfiltern
   if (sum < 88 || sum > 105 || main < 3) { dropped[kind]++; return null; }

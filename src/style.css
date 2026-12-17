@@ -24,6 +24,9 @@
   --p-bsw: #6e3fa3;
   --p-fw: #e06400;
   --p-piraten: #8c5a2e;
+  --p-ssw: #1d3f8f;
+  --p-bd: #2b8a86;
+  --p-npd: #7a3b2e;
   --p-sonst: #a19c92;
 
   /* Koalitionslinien – kategoriale Slots */
@@ -47,6 +50,7 @@
     --p-union: #d0d0d0; --p-spd: #f23a44; --p-gruene: #5dba3d; --p-fdp: #ffe14a;
     --p-linke: #e45c9e; --p-afd: #33b5f0; --p-bsw: #a983e0; --p-fw: #ff8a2a;
     --p-piraten: #c58a52; --p-sonst: #7d7a74;
+    --p-ssw: #7d9cf0; --p-bd: #4fc4bc; --p-npd: #c47a66;
     --c-1: #338ced; --c-2: #e76624; --c-3: #00a888; --c-4: #d28e05;
     --c-5: #e24d8b; --c-6: #0aac23; --c-7: #9887ef; --c-8: #eb6263;
     --s-1: #1757ac; --s-2: #2370cd; --s-3: #519ced; --s-4: #b6d5f8;
@@ -62,6 +66,7 @@
   --p-union: #d0d0d0; --p-spd: #f23a44; --p-gruene: #5dba3d; --p-fdp: #ffe14a;
   --p-linke: #e45c9e; --p-afd: #33b5f0; --p-bsw: #a983e0; --p-fw: #ff8a2a;
   --p-piraten: #c58a52; --p-sonst: #7d7a74;
+    --p-ssw: #7d9cf0; --p-bd: #4fc4bc; --p-npd: #c47a66;
   --c-1: #338ced; --c-2: #e76624; --c-3: #00a888; --c-4: #d28e05;
   --c-5: #e24d8b; --c-6: #0aac23; --c-7: #9887ef; --c-8: #eb6263;
   --s-1: #1757ac; --s-2: #2370cd; --s-3: #519ced; --s-4: #b6d5f8;
@@ -220,11 +225,6 @@ td.max { font-weight: 700; }
 .polls tbody tr.sel { background: color-mix(in srgb, var(--text) 9%, transparent); }
 .polls td.inst { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
 .polls td.inst small { color: var(--text-3); margin-left: 4px; }
-.chips { display: flex; gap: 4px; flex-wrap: nowrap; }
-.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 2px 7px 2px 4px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
-.chip .dots { display: inline-flex; }
-.chip .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: -2px; box-shadow: 0 0 0 1.5px var(--surface-2); }
-.chip .dots i:last-child { margin-right: 2px; }
 .more { display: flex; justify-content: center; padding: 12px 0 2px; gap: 10px; align-items: center; color: var(--text-3); font-size: 12px; }
 .house td.cell { text-align: center; font-weight: 500; min-width: 58px; }
 .house td.na { color: var(--text-3); }
@@ -261,5 +261,5 @@ td.max { font-weight: 700; }
   .tile .val { font-size: 24px; }
 }
 @media (forced-colors: active) {
-  .tile::before, .coal .bar i, .chip .dots i { forced-color-adjust: none; }
+  .tile::before, .coal .bar i { forced-color-adjust: none; }
 }
