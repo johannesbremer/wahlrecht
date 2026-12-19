@@ -45320,5 +45320,22 @@
     "Institut": "yougov",
     "Beginn": "2026-12-11",
     "Ende": "2026-12-14"
+  },
+  {
+    "Datum": "2026-12-18",
+    "CDU/CSU": 20,
+    "SPD": 13,
+    "GRÜNE": 16,
+    "FDP": 3,
+    "LINKE": 11,
+    "FW": null,
+    "AfD": 29,
+    "BSW": 3,
+    "Sonstige": 5,
+    "Methodik": null,
+    "Anzahl": 1475,
+    "Institut": "emnid",
+    "Beginn": "2026-12-09",
+    "Ende": "2026-12-15"
   }
 ]
