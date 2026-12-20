@@ -45337,5 +45337,22 @@
     "Institut": "emnid",
     "Beginn": "2026-12-09",
     "Ende": "2026-12-15"
+  },
+  {
+    "Datum": "2026-12-20",
+    "CDU/CSU": 20,
+    "SPD": 15,
+    "GRÜNE": 13,
+    "FDP": 3,
+    "LINKE": 10,
+    "AfD": 29,
+    "BSW": 3,
+    "Sonstige": 7,
+    "FW": null,
+    "Methodik": "TOM",
+    "Anzahl": 1,
+    "Institut": "insa",
+    "Beginn": "2026-12-14",
+    "Ende": "2026-12-18"
   }
 ]
