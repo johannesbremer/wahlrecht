@@ -45340,6 +45340,23 @@
   },
   {
     "Datum": "2026-12-20",
+    "CDU/CSU": 22,
+    "SPD": 14,
+    "GRÜNE": 16,
+    "FDP": 3.5,
+    "LINKE": 9.5,
+    "FW": null,
+    "AfD": 27,
+    "BSW": null,
+    "Sonstige": 8,
+    "Methodik": null,
+    "Anzahl": 1006,
+    "Institut": "allensbach",
+    "Beginn": "2026-11-27",
+    "Ende": "2026-12-09"
+  },
+  {
+    "Datum": "2026-12-20",
     "CDU/CSU": 20,
     "SPD": 15,
     "GRÜNE": 13,
@@ -45350,9 +45367,26 @@
     "Sonstige": 7,
     "FW": null,
     "Methodik": "TOM",
-    "Anzahl": 1,
+    "Anzahl": 1211,
     "Institut": "insa",
     "Beginn": "2026-12-14",
     "Ende": "2026-12-18"
+  },
+  {
+    "Datum": "2026-12-21",
+    "CDU/CSU": 19.5,
+    "SPD": 15,
+    "GRÜNE": 13.5,
+    "FDP": 4,
+    "LINKE": 9.5,
+    "AfD": 29,
+    "BSW": 3.5,
+    "Sonstige": 6,
+    "FW": null,
+    "Methodik": "O",
+    "Anzahl": 2006,
+    "Institut": "insa",
+    "Beginn": "2026-12-18",
+    "Ende": "2026-12-21"
   }
 ]
