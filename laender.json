@@ -50916,5 +50916,23 @@
     "Bundesland": "brandenburg",
     "Beginn": "2026-12-02",
     "Ende": "2026-12-07"
+  },
+  {
+    "Institut": "INSA",
+    "Auftraggeber": "BILD",
+    "Befragte": "O • 1.000",
+    "Datum": "2026-12-26",
+    "CDU/CSU": 24,
+    "SPD": 7,
+    "GRÜNE": 31,
+    "FDP": 4,
+    "LINKE": 6,
+    "AfD": 23,
+    "Sonstige": 5,
+    "Methodik": "O",
+    "Anzahl": 1000,
+    "Bundesland": "baden-wuerttemberg",
+    "Beginn": "2026-12-10",
+    "Ende": "2026-12-17"
   }
 ]
