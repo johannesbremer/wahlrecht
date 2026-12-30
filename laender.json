@@ -50783,8 +50783,8 @@
     "Ende": "2026-11-10"
   },
   {
-    "Institut": "– Als Umfragewert: nicht ausgewiesen; als Wahlergebnis: nicht teilgenommen * Unterliegt als Medium weder – da es sich nicht zum Pressekodex bekennt – der freiwilligen journalistischen Selbstkontrolle durch den Deutschen Presserat noch der Programmkontrolle durch die Rundfunkräte.",
-    "Auftraggeber": "Infratest dimap",
+    "Institut": "Infratest dimap",
+    "Auftraggeber": "WDR",
     "Befragte": "TOM • 1.173",
     "Datum": "2026-11-15",
     "CDU/CSU": 30,
@@ -50934,5 +50934,23 @@
     "Bundesland": "baden-wuerttemberg",
     "Beginn": "2026-12-10",
     "Ende": "2026-12-17"
+  },
+  {
+    "Institut": "– Als Umfragewert: nicht ausgewiesen; als Wahlergebnis: nicht teilgenommen * Unterliegt als Medium weder – da es sich nicht zum Pressekodex bekennt – der freiwilligen journalistischen Selbstkontrolle durch den Deutschen Presserat noch der Programmkontrolle durch die Rundfunkräte.",
+    "Auftraggeber": "Forsa",
+    "Befragte": "O • 1.505",
+    "Datum": "2026-12-29",
+    "CDU/CSU": 28,
+    "SPD": 15,
+    "GRÜNE": 18,
+    "FDP": 3,
+    "LINKE": 7,
+    "AfD": 23,
+    "Sonstige": 6,
+    "Methodik": "O",
+    "Anzahl": 1505,
+    "Bundesland": "nrw",
+    "Beginn": "2026-12-09",
+    "Ende": "2026-12-16"
   }
 ]
